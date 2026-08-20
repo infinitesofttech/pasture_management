@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+{{ paddock.paddock_name }} - Pasture Management
+{% endblock %}
+
+
+{% block content %}
+
+<div class="breadcrumbs">
+    <a href="{% url 'dashboard' %}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </a>
+    <span class="separator">&#9656;</span>
+    <a href="{% url 'paddock_list' %}">Paddocks</a>
+    <span class="separator">&#9656;</span>
+    <span class="current">{{ paddock.paddock_name }}</span>
+</div>
+
+<div class="page-header">
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--primary-100); display: flex; align-items: center; justify-content: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div>
+            <h2>{{ paddock.paddock_name }}</h2>
+            <p>Paddock ID: {{ paddock.paddock_id }} &middot; {{ paddock.area_ha }} ha &middot; {% if paddock.irrigated %}Irrigated{% else %}Not irrigated{% endif %}</p>
+        </div>
+    </div>
+
+    <div class="page-header-inner">
+
+        <a href="{% url 'edit_paddock' paddock_id=paddock.paddock_id %}" class="btn-sm btn-edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+        </a>
+
+        <a href="{% url 'delete_paddock' paddock_id=paddock.paddock_id %}" class="btn-sm btn-delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            Delete
+        </a>
+
+        <a href="{% url 'paddock_list' %}" class="btn-sm btn-cancel">
+            Back
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- Paddock Information + Chart -->
+<div class="detail-grid">
+
+    <!-- Info Card -->
+    <div class="card">
+
+        <h3 class="chart-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Paddock Information
+        </h3>
+
+        <div class="info-list">
+
+            <div class="info-row">
+                <span class="info-label">Paddock ID</span>
+                <span class="info-value">{{ paddock.paddock_id }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Paddock Name</span>
+                <span class="info-value">{{ paddock.paddock_name }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Area</span>
+                <span class="info-value">{{ paddock.area_ha }} ha</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Irrigated</span>
+                <span class="info-value">
+                    {% if paddock.irrigated %}
+                        <span class="badge badge-yes">Yes</span>
+                    {% else %}
+                        <span class="badge badge-no">No</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Contact</span>
+                <span class="info-value">{{ paddock.contact_name }}</span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value"><a href="mailto:{{ paddock.contact_email }}">{{ paddock.contact_email }}</a></span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Phone</span>
+                <span class="info-value">
+                    {% if paddock.contact_phone %}
+                        <a href="tel:{{ paddock.contact_phone }}">{{ paddock.contact_phone }}</a>
+                    {% else %}
+                        <span style="color: var(--gray-400);">Not available</span>
+                    {% endif %}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Line Chart -->
+    {% if summary.count > 0 %}
+    <div class="card chart-card">
+        <h3 class="chart-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Measurement Trend
+        </h3>
+        <div class="chart-container" style="height: 280px;">
+            <canvas id="paddockLineChart"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+
+<!-- Measurement History -->
+<div class="card">
+
+    <div class="page-header" style="margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <h3 style="margin-bottom: 0;">Pasture History</h3>
+        </div>
+        <div>
+            <a href="{% url 'add_measurement' %}" style="font-size: 0.8rem;">
+                + Add Measurement
+            </a>
+        </div>
+    </div>
+
+    {% if summary.count > 0 %}
+
+    <div class="summary-grid" style="margin-bottom: 16px;">
+
+        <div>
+            <h4>Measurements</h4>
+            <p>{{ summary.count }}</p>
+        </div>
+
+        <div>
+            <h4>Average</h4>
+            <p>{{ summary.average|floatformat:1 }} kg DM/ha</p>
+        </div>
+
+        <div>
+            <h4>Minimum</h4>
+            <p>{{ summary.minimum|floatformat:1 }} kg DM/ha</p>
+        </div>
+
+        <div>
+            <h4>Maximum</h4>
+            <p>{{ summary.maximum|floatformat:1 }} kg DM/ha</p>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    {% if measurements %}
+
+    <div class="responsive-table">
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Date</th>
+                    <th>Pasture Cover (kg DM/ha)</th>
+                    <th>Entered By</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for measurement in measurements %}
+
+                <tr>
+                    <td>{{ measurement.measurement_date|date:"d/m/Y" }}</td>
+                    <td>{{ measurement.pasture_cover }}</td>
+                    <td>{{ measurement.entered_by }}</td>
+                    <td class="actions-cell">
+                        <a href="{% url 'edit_measurement' pk=measurement.pk %}" class="btn-sm btn-edit">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Edit
+                        </a>
+                        <a href="{% url 'delete_measurement' pk=measurement.pk %}" class="btn-sm btn-delete">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    <!-- Mobile card layout for measurements -->
+    <div class="mobile-cards">
+        {% for measurement in measurements %}
+        <div class="mobile-card">
+            <div class="mobile-card-header">
+                <span class="mobile-card-title">{{ measurement.measurement_date|date:"d/m/Y" }}</span>
+                <span class="mobile-card-badge">{{ measurement.pasture_cover }} kg DM/ha</span>
+            </div>
+            <div class="mobile-card-body">
+                <div class="mobile-card-field">
+                    <span class="mobile-card-label">Entered By</span>
+                    <span>{{ measurement.entered_by }}</span>
+                </div>
+            </div>
+            <div class="mobile-card-actions">
+                <a href="{% url 'edit_measurement' pk=measurement.pk %}" class="btn-sm btn-edit">Edit</a>
+                <a href="{% url 'delete_measurement' pk=measurement.pk %}" class="btn-sm btn-delete">Delete</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+
+    {% else %}
+
+    <div class="empty-state" style="padding: 40px 20px;">
+
+        <div class="empty-state-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--gray-300)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+
+        <h3>No Measurements</h3>
+
+        <p>
+            This paddock does not have any pasture measurements yet.
+        </p>
+
+        <a href="{% url 'add_measurement' %}">
+            + Add First Measurement
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+{% if summary.count > 0 %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var chartData = {{ chart_data|safe }};
+    if (chartData.labels.length === 0) return;
+
+    var ctx = document.getElementById("paddockLineChart");
+    if (!ctx) return;
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: "Pasture Cover (kg DM/ha)",
+                data: chartData.values,
+                borderColor: "#22c55e",
+                backgroundColor: "rgba(34, 197, 94, 0.1)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointBackgroundColor: "#22c55e",
+                pointBorderColor: "#ffffff",
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: "#1f2937",
+                    titleColor: "#ffffff",
+                    bodyColor: "#e5e7eb",
+                    padding: 12,
+                    cornerRadius: 8,
+                    callbacks: {
+                        label: function(ctx) {
+                            return ctx.parsed.y + " kg DM/ha";
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    min: 0,
+                    max: 5000,
+                    grid: { color: "#f3f4f6" },
+                    ticks: {
+                        color: "#6b7280",
+                        font: { size: 11 }
+                    },
+                    title: {
+                        display: true,
+                        text: "kg DM/ha",
+                        color: "#6b7280",
+                        font: { size: 11 }
+                    }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        color: "#6b7280",
+                        font: { size: 10 },
+                        maxRotation: 45
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}

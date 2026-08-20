@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Add Paddock - Pasture Management
+{% endblock %}
+
+
+{% block content %}
+
+<div class="breadcrumbs">
+    <a href="{% url 'dashboard' %}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    </a>
+    <span class="separator">&#9656;</span>
+    <a href="{% url 'paddock_list' %}">Paddocks</a>
+    <span class="separator">&#9656;</span>
+    <span class="current">Add Paddock</span>
+</div>
+
+
+<div class="page-header">
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--primary-100); display: flex; align-items: center; justify-content: center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div>
+            <h2>Add Paddock</h2>
+            <p>Register a new paddock in the system.</p>
+        </div>
+    </div>
+
+</div>
+
+
+<div class="card form-card">
+
+    <form method="POST" id="paddock-form" novalidate>
+
+        {% csrf_token %}
+
+
+        {% if form.non_field_errors %}
+
+            <div class="alert-error">
+
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- Paddock Details Section -->
+        <div class="form-section">
+            <div class="form-section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                Paddock Details
+            </div>
+
+            <!-- Paddock ID -->
+            <div class="form-group">
+                <label for="{{ form.paddock_id.id_for_label }}">
+                    Paddock ID <span style="color: var(--danger);">*</span>
+                </label>
+                {{ form.paddock_id }}
+                {% for error in form.paddock_id.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Paddock Name -->
+            <div class="form-group">
+                <label for="{{ form.paddock_name.id_for_label }}">
+                    Paddock Name <span style="color: var(--danger);">*</span>
+                </label>
+                {{ form.paddock_name }}
+                {% for error in form.paddock_name.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Area -->
+            <div class="form-group">
+                <label for="{{ form.area_ha.id_for_label }}">
+                    Area (Hectares) <span style="color: var(--danger);">*</span>
+                </label>
+                {{ form.area_ha }}
+                <small>Enter the area in hectares (e.g. 12.50)</small>
+                {% for error in form.area_ha.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Irrigated -->
+            <div class="form-group">
+                <div class="form-check">
+                    {{ form.irrigated }}
+                    <label for="{{ form.irrigated.id_for_label }}">
+                        Irrigated
+                    </label>
+                </div>
+                {% for error in form.irrigated.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <!-- Contact Information Section -->
+        <div class="form-section">
+            <div class="form-section-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Contact Information
+            </div>
+
+            <!-- Contact Name -->
+            <div class="form-group">
+                <label for="{{ form.contact_name.id_for_label }}">
+                    Contact Name <span style="color: var(--danger);">*</span>
+                </label>
+                {{ form.contact_name }}
+                {% for error in form.contact_name.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Contact Email -->
+            <div class="form-group">
+                <label for="{{ form.contact_email.id_for_label }}">
+                    Contact Email <span style="color: var(--danger);">*</span>
+                </label>
+                {{ form.contact_email }}
+                {% for error in form.contact_email.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Contact Phone -->
+            <div class="form-group">
+                <label for="{{ form.contact_phone.id_for_label }}">
+                    Contact Phone
+                </label>
+                {{ form.contact_phone }}
+                <small>Optional</small>
+                {% for error in form.contact_phone.errors %}
+                    <div class="error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+
+        <!-- Buttons -->
+        <div class="form-actions">
+            <button type="submit" class="btn-save">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Add Paddock
+            </button>
+            <a href="{% url 'paddock_list' %}" class="btn-cancel">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

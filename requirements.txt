@@ -1,0 +1,12 @@
+# Web framework
+Django==4.2.30
+
+# Production server for Render
+gunicorn==23.0.0
+
+# Render PostgreSQL database support
+dj-database-url==2.3.0
+psycopg2-binary==2.9.10
+
+# Static-file serving in production
+whitenoise==6.8.2

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+
+{% block title %}
+Dashboard - Pasture Management
+{% endblock %}
+
+
+{% block content %}
+
+<div class="breadcrumbs">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span class="separator">&#9656;</span>
+    <span class="current">Dashboard</span>
+</div>
+
+<!-- Hero Section -->
+<div class="dashboard-hero">
+    <div style="position: relative; z-index: 1;">
+        <h2>Welcome to Pasture Manager</h2>
+        <p>Track paddock measurements, monitor pasture cover, and generate reports.</p>
+    </div>
+</div>
+
+
+<!-- Stats -->
+<div class="dashboard-stats">
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <h3>Total Paddocks</h3>
+        <p class="number">{{ total_paddocks }}</p>
+        <p class="label">Registered in system</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </div>
+        <h3>Total Measurements</h3>
+        <p class="number">{{ total_measurements }}</p>
+        <p class="label">Plate-meter readings</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon amber">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3>Follow-ups</h3>
+        <p class="number">{{ followup_count }}</p>
+        <p class="label">Need attention</p>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3>Quick Status</h3>
+        <p class="number" style="font-size: 1.4rem; color: var(--primary);">Active</p>
+        <p class="label">System running</p>
+    </div>
+
+</div>
+
+
+<!-- Charts Section -->
+<div class="chart-grid">
+
+    <!-- Bar Chart -->
+    <div class="card chart-card">
+        <h3 class="chart-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Average Pasture Cover by Paddock
+        </h3>
+        <div class="chart-container">
+            <div id="barSkeleton" class="skeleton skeleton-chart"></div>
+            <canvas id="dashboardBarChart" style="display: none;"></canvas>
+        </div>
+    </div>
+
+    <!-- Doughnut Chart -->
+    <div class="card chart-card">
+        <h3 class="chart-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+            Paddock Status
+        </h3>
+        <div class="chart-container">
+            <div id="doughnutSkeleton" class="skeleton skeleton-chart"></div>
+            <canvas id="dashboardDoughnut" style="display: none;"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Quick Actions -->
+<div class="section-heading">
+    <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Quick Actions
+    </h3>
+</div>
+
+<div class="dashboard-actions">
+
+    <a href="{% url 'add_paddock' %}" class="action-card">
+        <div class="action-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </div>
+        <h4>Add Paddock</h4>
+        <p>Register a new paddock in the system.</p>
+    </a>
+
+    <a href="{% url 'add_measurement' %}" class="action-card">
+        <div class="action-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+        </div>
+        <h4>Record Measurement</h4>
+        <p>Enter a new plate-meter reading.</p>
+    </a>
+
+    <a href="{% url 'report' %}" class="action-card">
+        <div class="action-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <h4>View Reports</h4>
+        <p>See paddock summaries and follow-ups.</p>
+    </a>
+
+</div>
+
+
+<!-- Chart.js Scripts -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var chartData = {{ chart_data|safe }};
+
+    if (chartData.labels.length === 0) return;
+
+    // Bar Chart
+    var barCtx = document.getElementById("dashboardBarChart");
+    if (barCtx) {
+        var barSkeleton = document.getElementById("barSkeleton");
+        if (barSkeleton) barSkeleton.style.display = "none";
+        barCtx.style.display = "block";
+        new Chart(barCtx, {
+            type: "bar",
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    label: "Average Pasture Cover (kg DM/ha)",
+                    data: chartData.values,
+                    backgroundColor: chartData.colors.map(function(c) {
+                        return c + "99";
+                    }),
+                    borderColor: chartData.colors,
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: "#1f2937",
+                        titleColor: "#ffffff",
+                        bodyColor: "#e5e7eb",
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(ctx) {
+                                return ctx.parsed.y + " kg DM/ha";
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5000,
+                        grid: { color: "#f3f4f6" },
+                        ticks: {
+                            color: "#6b7280",
+                            font: { size: 11 }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: "#6b7280",
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Doughnut Chart
+    var doughnutCtx = document.getElementById("dashboardDoughnut");
+    if (doughnutCtx) {
+        var doughnutSkeleton = document.getElementById("doughnutSkeleton");
+        if (doughnutSkeleton) doughnutSkeleton.style.display = "none";
+        doughnutCtx.style.display = "block";
+        var okCount = 0;
+        var lowCount = 0;
+        var noDataCount = 0;
+
+        chartData.values.forEach(function(v, i) {
+            if (v === 0) noDataCount++;
+            else if (v < 1800) lowCount++;
+            else okCount++;
+        });
+
+        new Chart(doughnutCtx, {
+            type: "doughnut",
+            data: {
+                labels: ["OK", "Low", "No Data"],
+                datasets: [{
+                    data: [okCount, lowCount, noDataCount],
+                    backgroundColor: ["#22c55e", "#ef4444", "#f59e0b"],
+                    borderColor: ["#16a34a", "#dc2626", "#d97706"],
+                    borderWidth: 2,
+                    hoverOffset: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "65%",
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            padding: 16,
+                            usePointStyle: true,
+                            pointStyleWidth: 10,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: "#1f2937",
+                        titleColor: "#ffffff",
+                        bodyColor: "#e5e7eb",
+                        padding: 12,
+                        cornerRadius: 8,
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

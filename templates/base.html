@@ -1,0 +1,237 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Pasture Management System - Track paddock measurements and generate reports"
+    />
+    <meta name="theme-color" content="#16a34a" />
+
+    <title>{% block title %} Pasture Management {% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  </head>
+
+  <body>
+    <!-- Navigation -->
+    <header>
+      <div class="container">
+        <a
+          href="{% url 'dashboard' %}"
+          class="logo"
+          style="text-decoration: none"
+        >
+          <div class="logo-icon">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <h1>Pasture Manager</h1>
+        </a>
+
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <nav id="main-nav">
+          <a href="{% url 'dashboard' %}">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Dashboard
+          </a>
+          <a href="{% url 'paddock_list' %}">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            Paddocks
+          </a>
+          <a href="{% url 'measurement_list' %}">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            Measurements
+          </a>
+          <div class="nav-divider"></div>
+          <a href="{% url 'report' %}">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+            Reports
+          </a>
+          <a
+            href="{% url 'add_paddock' %}"
+            class="nav-btn-new"
+          >
+            + New
+          </a>
+
+          {% if user.is_authenticated %}
+
+          <div class="nav-user">
+            <div class="nav-avatar">
+              {{ user.username|first|upper }}
+            </div>
+            <span class="nav-username">{{ user.username }}</span>
+          </div>
+
+          <form
+            method="POST"
+            action="{% url 'logout' %}"
+            class="nav-logout-form"
+          >
+            {% csrf_token %}
+            <button type="submit" class="nav-logout-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Logout
+            </button>
+          </form>
+
+          {% else %}
+
+          <a href="{% url 'login' %}" class="nav-login-link"> Login </a>
+
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+      {% if messages %}
+      <div style="position: static; margin-bottom: 16px">
+        {% for message in messages %}
+        <div
+          class="toast {% if message.tags == 'success' %}toast-success{% elif message.tags == 'error' %}toast-error{% else %}toast-success{% endif %}"
+          style="position: static; max-width: 100%"
+        >
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% block content %} {% endblock %}
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirm-modal">
+      <div class="modal-box">
+        <h3 id="modal-title">Are you sure?</h3>
+        <p id="modal-message">This action cannot be undone.</p>
+        <div class="modal-buttons">
+          <button type="button" class="btn-cancel" id="modal-cancel">
+            Cancel
+          </button>
+          <button type="button" class="btn-danger" id="modal-confirm">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        <p>Pasture Management System &mdash; Lincoln University</p>
+      </div>
+    </footer>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var toggle = document.getElementById("nav-toggle");
+        var nav = document.getElementById("main-nav");
+        if (toggle && nav) {
+            toggle.addEventListener("click", function() {
+                nav.classList.toggle("open");
+                toggle.classList.toggle("active");
+            });
+            document.addEventListener("click", function(e) {
+                if (!nav.contains(e.target) && !toggle.contains(e.target)) {
+                    nav.classList.remove("open");
+                    toggle.classList.remove("active");
+                }
+            });
+        }
+    });
+    </script>
+  </body>
+</html>
