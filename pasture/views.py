@@ -1,10 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth import login
 from django.db.models import Avg, Min, Max
 import json
 
 from .models import Paddock, PastureMeasurement
-from .forms import PastureMeasurementForm, PaddockForm
+from .forms import PastureMeasurementForm, PaddockForm, RegistrationForm
 from django.contrib.auth.decorators import login_required
 
 # =========================================================
@@ -441,3 +442,34 @@ def delete_measurement(request, pk):
     return render(request, "pasture/delete_measurement.html", {
         "measurement": measurement,
     })
+
+
+# =========================================================
+# 12. REGISTER
+# =========================================================
+def register(request):
+
+    if request.method == "POST":
+
+        form = RegistrationForm(request.POST)
+
+        if form.is_valid():
+
+            user = form.save()
+            login(request, user)
+            messages.success(request, f"Welcome, {user.username}! Your account has been created.")
+            return redirect("dashboard")
+
+    else:
+
+        form = RegistrationForm()
+
+    context = {
+        "form": form,
+    }
+
+    return render(
+        request,
+        "registration/registration.html",
+        context,
+    )

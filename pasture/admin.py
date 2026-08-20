@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Paddock, PastureMeasurement
+from .models import Paddock, PastureMeasurement, UserProfile
 
 
 @admin.register(Paddock)
@@ -21,3 +21,12 @@ class PastureMeasurementAdmin(admin.ModelAdmin):
         "pasture_cover",
         "entered_by",
     )
+
+
+@admin.register(UserProfile)
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "role",
+    )
+    list_filter = ("role",)
